@@ -26,12 +26,13 @@ export class UsersController {
 
   @Patch('/:username')
   updateUser(
+    @Param('username') username: string,
     @Body() body: { username: string; email: string; password: string },
   ) {
-    return this.userService.updateUser(body);
+    return this.userService.updateUser({ ...body, username });
   }
 
-  @Delete('/users/:username')
+  @Delete('/:username')
   deleteUser(@Param('username') username: string) {
     return this.userService.deleteUser(username);
   }
