@@ -1,38 +1,39 @@
 import { Injectable } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
 import { Repository } from 'typeorm';
-import { User } from './uer.entity';
+import { User } from './user.entity';
 
 @Injectable()
 export class UserService {
   constructor(
     @InjectRepository(User)
-    private usersRepo: Repository<User>,
+    private readonly usersRepo: Repository<User>,
   ) {}
 
-  createUser(userData: Partial<User>) {
+  create(userData: Partial<User>) {
     const user = this.usersRepo.create(userData);
     return this.usersRepo.save(user);
   }
 
-  getUser(username: string) {
+  findAll() {
+    return this.usersRepo.find({
+      relations: ['tasks'], // load user tasks
+    });
+  }
+
+  findOne(id: number) {
     return this.usersRepo.findOne({
-      where: { username },
+      where: { id },
       relations: ['tasks'],
     });
   }
 
-  async updateUser(updateData: {
-    username: string;
-    email?: string;
-    password?: string;
-  }) {
-    const { username, ...data } = updateData;
-    await this.usersRepo.update({ username }, data);
-    return this.getUser(username);
+  async update(id: number, updateData: Partial<User>) {
+    await this.usersRepo.update(id, updateData);
+    return this.findOne(id);
   }
 
-  deleteUser(username: string) {
-    return this.usersRepo.delete({ username });
+  remove(id: number) {
+    return this.usersRepo.delete(id);
   }
 }

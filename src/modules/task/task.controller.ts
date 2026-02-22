@@ -3,37 +3,54 @@ import {
   Controller,
   Delete,
   Get,
+  ParseIntPipe,
   Param,
   Patch,
   Post,
 } from '@nestjs/common';
 import { TaskService } from './task.service';
+import { CreateTaskDto } from './dto/create-task.dto';
 
 @Controller('tasks')
 export class TasksController {
   constructor(private readonly taskService: TaskService) {}
 
-  @Get('/:id')
-  getTask(@Param('id') id: string) {
-    return this.taskService.getTask(id);
+  @Get('/')
+  getTasks() {
+    return this.taskService.findAll();
   }
+
+  @Get('/:id')
+  getTask(@Param('id', ParseIntPipe) id: number) {
+    return this.taskService.findOne(id);
+  }
+
   @Post('/')
-  createTask(@Body() body: any) {
-    return this.taskService.createTask(body);
+  createTask(@Body() body: CreateTaskDto) {
+    const { userId, ...taskData } = body;
+    return this.taskService.create(userId, taskData);
+  }
+
+  @Patch('/:id')
+  updateTask(
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: Partial<CreateTaskDto> & { completedAt?: Date | null },
+  ) {
+    return this.taskService.update(id, body);
   }
 
   @Patch('/:id/done')
-  markTaskAsDone(@Body() body: any, @Param('id') id: string) {
-    return this.taskService.updateTask(id, body);
+  markTaskAsDone(@Param('id', ParseIntPipe) id: number) {
+    return this.taskService.update(id, { completedAt: new Date() });
   }
 
   @Patch('/:id/pending')
-  markTaskAsPending(@Body() body: any, @Param('id') id: string) {
-    return this.taskService.updateTask(id, body);
+  markTaskAsPending(@Param('id', ParseIntPipe) id: number) {
+    return this.taskService.update(id, { completedAt: null });
   }
 
   @Delete('/:id')
-  deleteTask(@Param('id') id: string) {
-    return this.taskService.deleteTask(id);
+  deleteTask(@Param('id', ParseIntPipe) id: number) {
+    return this.taskService.remove(id);
   }
 }

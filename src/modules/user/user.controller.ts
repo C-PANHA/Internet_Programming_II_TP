@@ -1,11 +1,12 @@
 import {
+  Body,
+  Controller,
+  Delete,
   Get,
   Param,
-  Controller,
-  Post,
-  Body,
+  ParseIntPipe,
   Patch,
-  Delete,
+  Post,
 } from '@nestjs/common';
 import { UserService } from './user.service';
 import { createUserDto } from './dto/create-user.dto';
@@ -14,26 +15,31 @@ import { createUserDto } from './dto/create-user.dto';
 export class UsersController {
   constructor(private readonly userService: UserService) {}
 
-  @Get('/:username')
-  getUser(@Param('username') username: string) {
-    return this.userService.getUser(username);
+  @Get('/')
+  getUsers() {
+    return this.userService.findAll();
+  }
+
+  @Get('/:id')
+  getUser(@Param('id', ParseIntPipe) id: number) {
+    return this.userService.findOne(id);
   }
 
   @Post('/')
   createUser(@Body() body: createUserDto) {
-    return this.userService.createUser(body);
+    return this.userService.create(body);
   }
 
-  @Patch('/:username')
+  @Patch('/:id')
   updateUser(
-    @Param('username') username: string,
-    @Body() body: { username: string; email: string; password: string },
+    @Param('id', ParseIntPipe) id: number,
+    @Body() body: createUserDto,
   ) {
-    return this.userService.updateUser({ ...body, username });
+    return this.userService.update(id, body);
   }
 
-  @Delete('/:username')
-  deleteUser(@Param('username') username: string) {
-    return this.userService.deleteUser(username);
+  @Delete('/:id')
+  deleteUser(@Param('id', ParseIntPipe) id: number) {
+    return this.userService.remove(id);
   }
 }
